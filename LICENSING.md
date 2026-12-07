@@ -1,8 +1,6 @@
-# Licensing
+# Licence scope
 
-| Material | License |
-|---|---|
-| Original R/Quarto analysis code, project automation, accompanying project documentation | [GNU General Public License, version 3 only](LICENSE) (SPDX: GPL-3.0-only) |
-| Released author-owned aggregate numerical study results in `analysis/data/`, equipment recordings in `public_materials/light/`, and reference inventory in `reference/` | [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt) (SPDX: CC-BY-4.0) |
+- Original analysis code and project automation: [GNU General Public License, version 3 only](LICENSE), SPDX `GPL-3.0-only`.
+- Author-owned numerical study measurements and declared processing/schedule tables in [data/source](data/source), the published aggregate numerical results in [analysis/data](analysis/data), the chamber-light equipment data in [public_materials/light](public_materials/light), and its numerical reference inventory: [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt), SPDX `CC-BY-4.0`.
 
-The license for the released data does not cover material not deposited here. Please attribute the authors, identify the repository revision, link to the license and indicate changes. The licenses do not relicense third-party software, underlying standards, fonts or external publications. R packages are installed separately under their own licenses. The measurement procedure uses the spectral weighting functions made available by the installed LightLogR package; this repository does not separately redistribute the CIE reference tables.
+Attribute the study authors, include the repository revision and data licence, and state changes. The licence does not disclose screening, original identifying data, private records, or authorize distribution of anything not in this repository. Preserve third-party software licences. Device firmware, manuals, proprietary calculation code, fonts, completed original forms, third-party intellectual property, and the text or figures of cited papers are not relicensed. Read access to a manuscript or scientific report is not a blanket grant of separate rights to its prose or illustrative content.

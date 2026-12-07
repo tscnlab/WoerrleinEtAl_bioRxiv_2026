@@ -13,3 +13,7 @@ code/*.pdf
 code/*.tex
 code/*.knit.md
 analysis/derived/
+source-records.rmarkdown
+source-records_files/
+source-records.knit.md
+source-records.tex

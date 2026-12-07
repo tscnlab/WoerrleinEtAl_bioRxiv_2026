@@ -3,11 +3,25 @@ RSCRIPT ?= Rscript
 QUARTO ?= quarto
 PUBLIC_R_LIB ?= $(shell $(RSCRIPT) --vanilla -e 'cat(renv::paths$$library(project = getwd()))')
 
-.PHONY: all verify results restore spectra check-spectra report refit-report
-all: verify results spectra check-spectra report
+PAPER_LOCALE ?= $(shell if test "$$(uname -s)" = Darwin; then echo en_US.UTF-8; else echo C.UTF-8; fi)
+export LANG := $(PAPER_LOCALE)
+export LC_ALL := $(PAPER_LOCALE)
+.PHONY: all verify results restore spectra check-spectra report refit-report source-records onset
+all: verify source-records
 
 verify:
 	$(PYTHON) tools/verify.py
+	$(PYTHON) tools/audit_source.py
+
+source-records:
+	R_LIBS_USER="$(PUBLIC_R_LIB)" $(QUARTO) render source-records.qmd --to all --execute-dir "$(CURDIR)"
+	cp outputs/html/source-records.html source-records.html
+	cp outputs/html/source-records.pdf source-records.pdf
+
+onset:
+	@mkdir -p outputs/onset-runs
+	@run_dir=$$(mktemp -d outputs/onset-runs/run.XXXXXX) && \
+	R_LIBS_USER="$(PUBLIC_R_LIB)" $(RSCRIPT) --vanilla R/onset.R data/source "$$run_dir" 2 && echo "New onset tables: $$run_dir"
 
 results:
 	$(RSCRIPT) --vanilla analysis/reproduce.R

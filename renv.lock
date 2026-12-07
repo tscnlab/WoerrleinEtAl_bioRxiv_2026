@@ -242,6 +242,16 @@
       "Repository": "CRAN",
       "Requirements": []
     },
+    "clubSandwich": {
+      "Package": "clubSandwich",
+      "Version": "0.7.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": [
+        "lifecycle",
+        "sandwich"
+      ]
+    },
     "commonmark": {
       "Package": "commonmark",
       "Version": "2.0.0",
@@ -288,6 +298,28 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": []
+    },
+    "dlmoR": {
+      "Package": "dlmoR",
+      "Version": "0.2.0",
+      "Source": "GitHub",
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteRepo": "dlmoR",
+      "RemoteUsername": "tscnlab",
+      "RemoteRef": "HEAD",
+      "RemoteSha": "9ab5c3688bd99cff145732385e150d3cb546f37e",
+      "Requirements": [
+        "dplyr",
+        "ggplot2",
+        "hms",
+        "lubridate",
+        "magrittr",
+        "readr",
+        "rlang",
+        "scales",
+        "tidyr"
+      ]
     },
     "dplyr": {
       "Package": "dplyr",
@@ -963,6 +995,15 @@
         "wk"
       ]
     },
+    "sandwich": {
+      "Package": "sandwich",
+      "Version": "3.1-1",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": [
+        "zoo"
+      ]
+    },
     "sass": {
       "Package": "sass",
       "Version": "0.4.10",
@@ -1250,6 +1291,15 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": []
+    },
+    "zoo": {
+      "Package": "zoo",
+      "Version": "1.8-14",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": [
+        "lattice"
+      ]
     }
   }
 }

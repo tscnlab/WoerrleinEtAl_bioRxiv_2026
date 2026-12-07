@@ -5,3 +5,4 @@ project:
   render:
     - code/JETI_Spectral_Characterization.qmd
     - report.qmd
+    - source-records.qmd

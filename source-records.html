@@ -1,0 +1,277 @@
+<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light history and night-to-night variability in human melatonin suppression</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;line-height:1.55;max-width:60rem;margin:auto;padding:2rem;color:#20353c;background:#fff}
+h1,h2,h3{line-height:1.2;color:#1c383e} h1{max-width:38ch} h2{margin-top:2.05rem}
+p,li{max-width:84ch} a{color:#145c70} table{border-collapse:collapse;display:block;max-width:100%;overflow-x:auto;margin:1.25rem 0}
+th,td{text-align:left;padding:.35rem .6rem;border-bottom:1px solid #c8d3d0}thead{background:#f6f1e4}figure{margin:1rem 0}
+img,svg{max-width:100%;height:auto} figcaption{font-size:.92em} code{background:#f7f5ee;padding:.12em .25em}
+@media print{body{max-width:none;padding:0}figure,table{break-inside:avoid}h2,h3{break-after:avoid}}
+</style></head>
+<body><main>
+<header><h1>Light history and night-to-night variability in human melatonin suppression</h1></header>
+<h2 id="what-goes-into-the-analysis">What goes into the analysis</h2>
+<p>The inputs are the concentrations reported by the assay laboratory, specimen collection times, the realized exposure schedule, and recorded processing exceptions. The data include repeat vials and the invalid exposure. The analysis retains one selected result per specimen and excludes the invalid exposure. It integrates samples 7–9 using the actual collection intervals. The reference criterion is a peak of at least 2.3 pg/mL on at least one complete dim evening. Exposure histories never bridge a missing or invalid evening.</p>
+<p>The 950 retained saliva measurements give 95 valid evenings in 9 completers. Of these, 75 evenings have two known preceding exposures; 67 also meet the participant dim-reference criterion.</p>
+<h2 id="acute-response-and-carryover">Acute response and carryover</h2>
+<p>In the visit-adjusted model, bright room light reduced the sampled melatonin AUC by <strong>71.5%</strong> (95% CI 58.3–80.5%). A lag coefficient asks whether earlier light predicts current AUC. An interaction asks whether earlier light changes the current bright:dim ratio.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 4%">
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 23%">
+<col style="width: 26%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Population</th>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">Evenings</th>
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Term</th>
+<th style="text-align: left;">Ratio [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">reference</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: left;">acute</td>
+<td style="text-align: left;">current</td>
+<td style="text-align: left;">0.28 [0.19, 0.42]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">reference</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: left;">lag1</td>
+<td style="text-align: left;">lag_one</td>
+<td style="text-align: left;">0.95 [0.66, 1.38]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">reference</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: left;">lag2</td>
+<td style="text-align: left;">lag_two</td>
+<td style="text-align: left;">0.90 [0.62, 1.32]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">reference</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: left;">interaction</td>
+<td style="text-align: left;">current:lag_one</td>
+<td style="text-align: left;">0.88 [0.37, 2.08]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">reference</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: left;">interaction</td>
+<td style="text-align: left;">current:lag_two</td>
+<td style="text-align: left;">2.33 [1.11, 4.91]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">all</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: left;">acute</td>
+<td style="text-align: left;">current</td>
+<td style="text-align: left;">0.31 [0.22, 0.45]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">all</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: left;">lag1</td>
+<td style="text-align: left;">lag_one</td>
+<td style="text-align: left;">0.93 [0.66, 1.32]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">all</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: left;">lag2</td>
+<td style="text-align: left;">lag_two</td>
+<td style="text-align: left;">0.90 [0.63, 1.28]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">all</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: left;">interaction</td>
+<td style="text-align: left;">current:lag_one</td>
+<td style="text-align: left;">0.93 [0.42, 2.08]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">all</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: left;">interaction</td>
+<td style="text-align: left;">current:lag_two</td>
+<td style="text-align: left;">2.60 [1.30, 5.20]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<h2 id="joint-comparison-on-the-same-evenings">Joint comparison on the same evenings</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 13%">
+<col style="width: 15%">
+<col style="width: 11%">
+<col style="width: 3%">
+<col style="width: 34%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Population</th>
+<th style="text-align: left;">Adjustment</th>
+<th style="text-align: left;">Covariance</th>
+<th style="text-align: right;">Evenings</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">Likelihood-ratio statistic</th>
+<th style="text-align: left;">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">reference</td>
+<td style="text-align: left;">original</td>
+<td style="text-align: left;">person</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4.23</td>
+<td style="text-align: left;">0.121</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">all</td>
+<td style="text-align: left;">original</td>
+<td style="text-align: left;">person</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6.42</td>
+<td style="text-align: left;">0.040</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">reference</td>
+<td style="text-align: left;">visit</td>
+<td style="text-align: left;">person</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4.82</td>
+<td style="text-align: left;">0.090</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">all</td>
+<td style="text-align: left;">visit</td>
+<td style="text-align: left;">person</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7.12</td>
+<td style="text-align: left;">0.028</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">reference</td>
+<td style="text-align: left;">visit</td>
+<td style="text-align: left;">person_room</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3.85</td>
+<td style="text-align: left;">0.146</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">all</td>
+<td style="text-align: left;">visit</td>
+<td style="text-align: left;">person_room</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4.95</td>
+<td style="text-align: left;">0.084</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<h2 id="activity-light-and-vigilance">Activity, light and vigilance</h2>
+<p>Wrist activity and personal light were recorded in daily life. We kept each stream at its native epoch resolution and used ten-minute intervals only for the figures. A wrist-monitor handover does not establish who wore which monitor; affected intervals are left blank. Each of the 9 participant figures is rebuilt from source measurements. The PVT import yields 568 usable test-level means of reciprocal reaction time after applying the study’s trial cutoffs.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Measurement</th>
+<th style="text-align: right;">Source epochs</th>
+<th style="text-align: right;">Study days</th>
+<th style="text-align: right;">Displayed bins</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Wrist activity</td>
+<td style="text-align: right;">313708</td>
+<td style="text-align: right;">222</td>
+<td style="text-align: right;">31365</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Personal light</td>
+<td style="text-align: right;">259800</td>
+<td style="text-align: right;">222</td>
+<td style="text-align: right;">25835</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<h2 id="other-physiological-responses">Other physiological responses</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 40%">
+<col style="width: 12%">
+<col style="width: 47%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: right;">Evenings</th>
+<th style="text-align: left;">Bright minus dim [nominal 95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Core temperature (°C)</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: left;">0.070 [-0.002, 0.141]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Interstitial glucose (mg/dL)</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: left;">0.871 [-2.651, 4.392]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Skin gradient (°C)</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: left;">0.221 [-0.175, 0.616]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>These intervention contrasts use the original glucose and temperature readings. The source reconstruction excludes one ambiguous capsule visit that contributed to the earlier analysis: the trace could not be confidently assigned to the participant. It is not replaced.</p>
+<p>The closed-item responses and diary records were also refitted. Positive affect changed by +0.271 points more from before to during a bright than a dim exposure (within-family adjusted <em>p</em> = 0.025). The original five individual affect items, not a previously calculated score, enter this calculation.</p>
+<p>The <a href="docs/DATA-DICTIONARY.md">data dictionary</a> describes the source boundaries. Heatmaps and numerical tables are written alongside the report outputs. Use <code>make onset</code> separately for fresh fine-grid melatonin onset fits. This notebook does not calculate every secondary daylight or cross-domain outcome.</p>
+</main>
+</body></html>

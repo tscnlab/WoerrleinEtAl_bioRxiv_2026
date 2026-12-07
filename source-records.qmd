@@ -1,0 +1,114 @@
+---
+title: "Light history and night-to-night variability in human melatonin suppression"
+subtitle: "Reproducible analysis of the source measurements"
+format:
+  html:
+    embed-resources: true
+    minimal: true
+    theme: none
+    template: tools/public-report-template.html
+    mainfont: Arial
+  pdf:
+    pdf-engine: xelatex
+    mainfont: Arial
+    geometry: [margin=0.8in]
+    include-in-header:
+      text: |
+        \usepackage{lineno}
+        \AtBeginDocument{\linenumbers}
+execute:
+  cache: false
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: fit-from-original-laboratory-records
+#| include: false
+source("R/fit_models.R")
+source("R/source_carryover.R")
+x <- source_carryover()
+acute <- subset(x$effects,population=="reference" & adjustment=="visit" & covariance=="person" & model=="acute")
+fmt <- function(y) sprintf("%.1f",y)
+```
+
+## What goes into the analysis
+
+The inputs are the concentrations reported by the assay laboratory, specimen collection times, the realized exposure schedule, and recorded processing exceptions. The data include repeat vials and the invalid exposure. The analysis retains one selected result per specimen and excludes the invalid exposure. It integrates samples 7–9 using the actual collection intervals. The reference criterion is a peak of at least 2.3 pg/mL on at least one complete dim evening. Exposure histories never bridge a missing or invalid evening.
+
+The `r nrow(x$samples)` retained saliva measurements give `r nrow(x$evenings)` valid evenings in `r length(unique(x$evenings$person))` completers. Of these, `r nrow(x$model_data)` evenings have two known preceding exposures; `r sum(x$model_data$reference)` also meet the participant dim-reference criterion.
+
+## Acute response and carryover
+
+In the visit-adjusted model, bright room light reduced the sampled melatonin AUC by **`r fmt(100*(1-acute$ratio))`%** (95% CI `r fmt(100*(1-acute$upper))`–`r fmt(100*(1-acute$lower))`%). A lag coefficient asks whether earlier light predicts current AUC. An interaction asks whether earlier light changes the current bright:dim ratio.
+
+```{r}
+#| echo: false
+d <- subset(x$effects,adjustment=="visit" & covariance=="person")
+knitr::kable(data.frame(Population=d$population, N=d$people, Evenings=d$evenings,
+  Model=d$model,Term=d$term,`Ratio [95% CI]`=sprintf("%.2f [%.2f, %.2f]",d$ratio,d$lower,d$upper),check.names=FALSE))
+```
+
+```{=latex}
+\clearpage
+```
+
+## Joint comparison on the same evenings
+
+```{r}
+#| echo: false
+j <- x$joint
+knitr::kable(data.frame(Population=j$population,Adjustment=j$adjustment,Covariance=j$covariance,
+ Evenings=j$evenings,df=j$df_difference,`Likelihood-ratio statistic`=round(j$chisq,2),
+ p=sprintf("%.3f",j$p),check.names=FALSE))
+dir.create("outputs/source-results",recursive=TRUE,showWarnings=FALSE)
+write.csv(x$effects,"outputs/source-results/model-effects.csv",row.names=FALSE)
+write.csv(x$joint,"outputs/source-results/joint-tests.csv",row.names=FALSE)
+```
+
+## Activity, light and vigilance
+
+```{r}
+#| label: rebuild-wearables
+#| include: false
+source("R/wearables.R")
+w <- source_wearables("data/source","outputs/source-results/wearables")
+```
+
+Wrist activity and personal light were recorded in daily life. We kept each stream at its native epoch resolution and used ten-minute intervals only for the figures. A wrist-monitor handover does not establish who wore which monitor; affected intervals are left blank. Each of the `r length(w$figures)` participant figures is rebuilt from source measurements. The PVT import yields `r nrow(w$pvt)` usable test-level means of reciprocal reaction time after applying the study's trial cutoffs.
+
+```{r}
+knitr::kable(w$coverage,col.names=c("Measurement","Source epochs","Study days","Displayed bins"))
+```
+
+## Other physiological responses
+
+```{r}
+#| label: physiology-source-contrasts
+source("R/physiology.R")
+phys <- source_physiology("data/source")
+for (component in c("profiles","timepoints","phases")) {
+  write.csv(phys[[component]],paste0("outputs/source-results/physiology-",component,".csv"),row.names=FALSE)
+}
+ip <- subset(phys$phases,phase=="Intervention")
+labels <- c(cbt="Core temperature (°C)",dpg="Skin gradient (°C)",cgm="Interstitial glucose (mg/dL)")
+knitr::kable(data.frame(Outcome=unname(labels[ip$outcome]),Evenings=ip$observations,
+  `Bright minus dim [nominal 95% CI]`=sprintf("%.3f [%.3f, %.3f]",ip$estimate,ip$conf_low,ip$conf_high),check.names=FALSE))
+```
+
+These intervention contrasts use the original glucose and temperature readings. The source reconstruction excludes one ambiguous capsule visit that contributed to the earlier analysis: the trace could not be confidently assigned to the participant. It is not replaced.
+
+```{r}
+#| label: questionnaire-scores
+#| include: false
+source("R/forms.R")
+forms <- source_forms("data/source")
+for (component in c("ratings","diary","kss_intervention","kss_timepoints"))
+  write.csv(forms[[component]],paste0("outputs/source-results/forms-",component,".csv"),row.names=FALSE)
+aff <- subset(forms$ratings,outcome=="positive_affect")
+```
+
+The closed-item responses and diary records were also refitted. Positive affect changed by `r sprintf("%+.3f",aff$estimate)` points more from before to during a bright than a dim exposure (within-family adjusted *p* = `r sprintf("%.3f",aff$q)`). The original five individual affect items, not a previously calculated score, enter this calculation.
+
+The [data dictionary](docs/DATA-DICTIONARY.md) describes the source boundaries. Heatmaps and numerical tables are written alongside the report outputs. Use `make onset` separately for fresh fine-grid melatonin onset fits. This notebook does not calculate every secondary daylight or cross-domain outcome.
