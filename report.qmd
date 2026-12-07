@@ -216,7 +216,7 @@ sp <- subset(sp,measurement_type=="Irradiance" & representative)
 fmt_range <- function(x,level,n) paste(f(range(sp[sp$group==level,x]),n),collapse="–")
 ```
 
-The instrument spectra reproduced the reported seating-position ranges: `r fmt_range("illuminance_lx","lower",1)` lx dim and `r fmt_range("illuminance_lx","higher",0)` lx bright. Calculated melanopic equivalent daylight illuminance was `r fmt_range("melanopic_edi_lx","lower",2)` lx under dim light and `r fmt_range("melanopic_edi_lx","higher",0)` lx under bright light. These are measurements at the spectroradiometer, not at participants' eyes. The measured irradiance spectra span 380–780 nm in 1-nm increments. Identical exports are plotted once; a January radiance measurement is not comparable and is excluded.
+We measured room light in the plane of the eyes at the seated positions. Photopic illuminance ranged from `r fmt_range("illuminance_lx","lower",1)` lx under dim light to `r fmt_range("illuminance_lx","higher",0)` lx under bright light. The corresponding melanopic equivalent daylight illuminances were `r fmt_range("melanopic_edi_lx","lower",2)` lx and `r fmt_range("melanopic_edi_lx","higher",0)` lx, respectively. These spectroradiometer readings are distinct from the neck-worn logger measurements. The measured irradiance spectra span 380–780 nm in 1-nm increments. Identical exports are plotted once; a January radiance measurement is not comparable and is excluded.
 
 ```{r}
 #| out-width: 100%

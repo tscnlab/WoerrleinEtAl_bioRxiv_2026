@@ -40,7 +40,7 @@ panel_summary <- function(group_name) {
 }
 ```
 
-The JETI instrument recorded spectral irradiance on 24 February 2025 at two illuminance ranges. Their endpoints match the ranges reported for the laboratory dim and bright settings after rounding. The exports do not identify the seat, detector height or orientation of individual readings.
+On 24 February 2025, we measured spectral irradiance in the plane of the eyes at the seated positions using the JETI spectroradiometer. The two illuminance ranges match those reported for the dim and bright laboratory settings after rounding. Individual files do not identify the seat, exact detector height or viewing direction.
 
 ```{r}
 #| label: spectral-irradiance-at-the-detector
@@ -63,7 +63,7 @@ knitr::kable(do.call(rbind, lapply(c("lower", "higher"), panel_summary)), row.na
              align = c("l", "r", "r", "r"))
 ```
 
-We integrated the absolute spectral irradiance from 380 to 780 nm at 1-nm intervals using the melanopic action spectrum and daylight (D65) conversion factor in LightLogR `r as.character(utils::packageVersion("LightLogR"))` (`spectral_integration`, `general.weight = "auto"`). The resulting melanopic equivalent daylight illuminance (EDI) applies to the measurement plane, not to the participants’ eyes. A separate photopic integration agreed with the exported illuminance to within `r sprintf("%.3f", ceiling(max(abs(irr$recalculated_photopic_lx / irr$illuminance_lx - 1)) * 1e5) / 1e3)`% for every file.
+We integrated the absolute spectral irradiance from 380 to 780 nm at 1-nm intervals using the melanopic action spectrum and daylight (D65) conversion factor in LightLogR `r as.character(utils::packageVersion("LightLogR"))` (`spectral_integration`, `general.weight = "auto"`). The resulting melanopic equivalent daylight illuminance (EDI) characterizes the room lighting in the plane of the eyes. The separate wearable measurements were made at the neck. A separate photopic integration agreed with the exported illuminance to within `r sprintf("%.3f", ceiling(max(abs(irr$recalculated_photopic_lx / irr$illuminance_lx - 1)) * 1e5) / 1e3)`% for every file.
 
 {{< pagebreak >}}
 
