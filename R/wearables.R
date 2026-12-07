@@ -65,7 +65,9 @@ source_wearables <- function(input_dir,output_dir,draw=TRUE) {
       one<-function(nm,title,colours,unit){
         p<-gg(zz,aes(x=(bin+.5)/6,y=day,fill=.data[[nm]]))+
           ggplot2::geom_tile(width=1/6,height=.96)+
-          ggplot2::scale_fill_gradientn(name=unit,colours=colours,transform=scales::pseudo_log_trans(),na.value="white",limits=c(0,yr[[nm]]))+
+          ggplot2::scale_fill_gradientn(name=unit,colours=colours,transform=scales::pseudo_log_trans(),na.value="white",limits=c(0,yr[[nm]]),
+            breaks=c(0,10,100,1000,10000),labels=c("0","10","100","1k","10k"),
+            guide=ggplot2::guide_colourbar(theme=ggplot2::theme(legend.key.width=grid::unit(4.5,"cm"))))+
           ggplot2::scale_x_continuous(breaks=seq(0,24,4),expand=c(0,0))+
           ggplot2::scale_y_reverse(breaks=dy$day,labels=paste0(dy$day," ",phase[dy$phase]),expand=c(.01,0))+
           ggplot2::labs(x="Local clock time (h)",y="Study day / phase",title=title)+ggplot2::theme_classic(base_family="Arial")+
@@ -74,11 +76,11 @@ source_wearables <- function(input_dir,output_dir,draw=TRUE) {
         if(nrow(bright))p<-p+ggplot2::geom_rect(data=bright,aes(xmin=hbt-2.5,xmax=hbt-1,ymin=day-.48,ymax=day+.48),inherit.aes=FALSE,fill=NA,colour="#b58900",linewidth=.4)
         p
       }
-      g<-patchwork::wrap_plots(one("activity",expression(bold(A)~"Wrist activity"),c("#fdf6e3","#93b4a9","#356576","#002b36"),"Axis-1 counts/min"),
-        one("light",expression(bold(B)~"Personal light"),c("#fdf6e3","#f1cf82","#c27d23","#694810"),"Melanopic EDI (lx)"),nrow=1)+
+      g<-patchwork::wrap_plots(one("activity",expression(bold(A)~"Wrist activity"),c("#fdf6e3","#8bc4d7","#268bd2","#073642"),"Axis-1 counts/min"),
+        one("light",expression(bold(B)~"Personal light"),c("#fdf6e3","#ffe08a","#ffbd3d","#cb4b16","#8c2b16"),"Melanopic EDI (lx)"),nrow=1)+
         patchwork::plot_annotation(title="Activity and light across study days",caption="B: baseline, L: laboratory, F: follow-up. Gold: scheduled bright interval. White: unavailable or ambiguous. Recorded signal does not establish wear.")
       name<-file.path(output_dir,paste0("figS",9+i,".png"))
-      ggplot2::ggsave(name,g,width=9,height=7.6,units="in",device=dev,dpi=160,bg="white")
+      ggplot2::ggsave(name,g,width=9,height=6.6,units="in",device=dev,dpi=160,bg="white")
       figures<-c(figures,name)
     }
   }
