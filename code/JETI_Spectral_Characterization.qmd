@@ -1,0 +1,87 @@
+---
+title: "Spectral measurements of the laboratory lighting"
+format:
+  html:
+    embed-resources: true
+    mainfont: Arial
+  pdf:
+    pdf-engine: xelatex
+    mainfont: Arial
+    geometry: margin=0.8in
+    latex-auto-install: false
+    include-in-header:
+      text: |
+        \usepackage{lineno}
+        \AtBeginDocument{\linenumbers}
+        \makeatletter
+        \renewcommand*{\maketitle}{\noindent{\Large\bfseries\@title\par}\vspace{.4\baselineskip}}
+        \makeatother
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: read-instrument-records
+#| include: false
+root <- if (file.exists("R/jeti_spectra.R")) "." else ".."
+source(file.path(root, "R/jeti_spectra.R"))
+records <- build_jeti_spectra(root)
+inv <- records$inventory
+irr <- subset(inv, measurement_type == "Irradiance")
+unique_irr <- subset(irr, representative)
+fmt_range <- function(x, digits) paste(formatC(range(x), format = "f", digits = digits), collapse = " to ")
+panel_summary <- function(group_name) {
+  g <- subset(unique_irr, group == group_name)
+  data.frame(Range = tools::toTitleCase(group_name), Spectra = nrow(g),
+    "Photopic illuminance (lx)" = fmt_range(g$illuminance_lx, 2),
+    "Melanopic EDI (lx)" = fmt_range(g$melanopic_edi_lx, 2), check.names = FALSE)
+}
+```
+
+The JETI instrument recorded spectral irradiance on 24 February 2025 at two illuminance ranges. Their endpoints match the ranges reported for the laboratory dim and bright settings after rounding. The exports do not identify the seat, detector height or orientation of individual readings.
+
+```{r}
+#| label: spectral-irradiance-at-the-detector
+#| out-width: 100%
+#| fig-alt: "Nine absolute irradiance spectra across the visible range. The lower-illuminance panel uses an ordinate one hundred times smaller than the higher-illuminance panel."
+fig <- "outputs/figures/cell_reports_medicine/supp_jeti_spectra"
+if (knitr::is_latex_output()) {
+  knitr::asis_output(paste0("\n\\begin{center}\\includegraphics[width=\\linewidth]{",
+    normalizePath(file.path(root, paste0(fig, ".pdf"))), "}\\end{center}\n"))
+} else {
+  knitr::include_graphics(file.path("..", paste0(fig, ".png")), rel_path = FALSE, error = FALSE)
+}
+```
+
+**Figure S21.** Each curve shows one distinct spectrum, without normalization or smoothing. Panel B spans 100 times the irradiance of panel A on its vertical axis. The illuminance in each legend comes from the instrument. Of `r nrow(irr)` irradiance exports, four contain the same 8.56-lx spectrum at all 401 wavelengths; it is plotted once.
+
+```{r}
+#| label: illuminance-summary
+knitr::kable(do.call(rbind, lapply(c("lower", "higher"), panel_summary)), row.names = FALSE,
+             align = c("l", "r", "r", "r"))
+```
+
+We integrated the absolute spectral irradiance from 380 to 780 nm at 1-nm intervals using the melanopic action spectrum and daylight (D65) conversion factor in LightLogR `r as.character(utils::packageVersion("LightLogR"))` (`spectral_integration`, `general.weight = "auto"`). The resulting melanopic equivalent daylight illuminance (EDI) applies to the measurement plane, not to the participants’ eyes. A separate photopic integration agreed with the exported illuminance to within `r sprintf("%.3f", ceiling(max(abs(irr$recalculated_photopic_lx / irr$illuminance_lx - 1)) * 1e5) / 1e3)`% for every file.
+
+{{< pagebreak >}}
+
+## Source measurements
+
+The instrument identifies itself as `r unique(inv$model_as_exported)`. We used the date and time inside each export, not the date in the ZIP name. The January file records **radiance**, a directional quantity. We retained that file in the inventory but did not use it to calculate illuminance, melanopic EDI or the February spectra.
+
+```{r}
+#| label: source-inventory
+tab <- data.frame(
+  Date = inv$date, "Time in file" = inv$time_as_exported,
+  Quantity = inv$measurement_type,
+  "Photopic (lx)" = ifelse(is.na(inv$illuminance_lx), "", format(inv$illuminance_lx, trim = TRUE)),
+  "Melanopic EDI (lx)" = ifelse(is.na(inv$melanopic_edi_lx), "", sprintf("%.2f", inv$melanopic_edi_lx)),
+  "Use in S21" = ifelse(inv$measurement_type == "Radiance", "Not included",
+                  ifelse(inv$representative, "Plotted", "Duplicate")),
+  check.names = FALSE)
+knitr::kable(tab, row.names = FALSE, align = c("l", "l", "l", "r", "r", "l"))
+```
+
+**Reproduction.** This notebook calls `R/jeti_spectra.R` on the original ZIP in `public_materials/light/`. The helper checks the archive checksum, column units, wavelength grid and integral of each spectrum against the instrument’s radiometric total. It writes the vector and raster versions of Figure S21 and a CSV inventory with filenames, hashes, duplicate identities and calculated quantities. No participant records are required.

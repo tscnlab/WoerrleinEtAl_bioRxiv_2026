@@ -1,0 +1,231 @@
+---
+title: "Carryover effects in melatonin suppression"
+subtitle: "Reproducible report from the public study data"
+params:
+  observations: ""
+format:
+  html:
+    embed-resources: true
+    minimal: true
+    template: tools/public-report-template.html
+    mainfont: Arial
+    theme: none
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r}
+# Compute from the published aggregates, in an unshared R process. Never
+# search for a private path, substitute simulated people, or reuse model objects.
+tmp <- tempfile("aggregate-results-")
+dir.create(tmp)
+call <- system2(file.path(R.home("bin"), "Rscript"),
+  c("--vanilla","analysis/reproduce.R",shQuote(tmp)), stdout=TRUE, stderr=TRUE)
+if (!is.null(attr(call,"status"))) stop("Aggregate verification failed.")
+out <- function(n) read.csv(file.path(tmp,paste0(n,".csv")),stringsAsFactors=FALSE)
+m <- out("model_contrasts"); j <- out("interaction_tests")
+p <- out("pair_comparison"); cv <- out("sequence_coverage")
+seven <- read.csv("analysis/data/sequence_counts.csv",stringsAsFactors=FALSE)
+all9 <- read.csv("analysis/data/all_completer_comparison.csv",stringsAsFactors=FALSE)
+f <- function(x,n=1L) formatC(x,format="f",digits=n)
+interval <- function(v) sprintf("%.2f [%.2f, %.2f]",v$ratio,v$lower,v$upper)
+input <- params$observations
+local_fit <- is.character(input) && length(input)==1L && nzchar(input)
+if (local_fit) {
+  if (!file.exists(input) || dir.exists(input)) stop("Specified observation file is unavailable.")
+  private_input <- normalizePath(input)
+  if (startsWith(private_input,paste0(normalizePath("."),.Platform$file.sep))) {
+    stop("Use a private working copy and keep the observation file outside the repository.")
+  }
+  source("analysis/fit_models.R",local=TRUE)
+  observed <- read.csv(private_input,stringsAsFactors=FALSE)
+  required <- c("person","room","exp_session","current","lag_one","lag_two","intervention","reference")
+  if (!setequal(names(observed),required) || length(names(observed))!=length(required)) stop("Only the eight documented model-input columns are accepted.")
+  estimated <- fit_carryover(observed)
+  rm(observed,private_input,input)
+  # For this study report, do not mix an unrelated local dataset with the
+  # fixed, public profile and pair-selection tables or manuscript narrative.
+  effects <- estimated$model_coefficients; ratios <- estimated$model_joint
+  effects$ratio <- exp(effects$beta)
+  effects$lower <- exp(effects$beta-qnorm(.975)*effects$se)
+  effects$upper <- exp(effects$beta+qnorm(.975)*effects$se)
+  effects$percent_reduction <- 100*(1-effects$ratio)
+  effects$reduction_lower <- 100*(1-effects$upper)
+  effects$reduction_upper <- 100*(1-effects$lower)
+  ratios$chisq <- with(ratios,2*(interaction_loglik-additive_loglik))
+  ratios$p <- with(ratios,pchisq(chisq,df_difference,lower.tail=FALSE))
+  key <- c("population","adjustment","covariance","model","term")
+  b <- merge(m,effects,by=key,suffixes=c(".saved",".fit"))
+  jcheck <- merge(j,ratios,by=key[1:3],suffixes=c(".saved",".fit"))
+  if (nrow(b)!=15L || nrow(jcheck)!=3L || max(abs(b$beta.saved-b$beta.fit))>1e-5 ||
+      max(abs(b$se.saved-b$se.fit))>1e-4 || max(abs(jcheck$chisq.saved-jcheck$chisq.fit))>1e-5) {
+     stop("The supplied observations do not reproduce the study's aggregate estimates. Use fit_models.R separately for other datasets.")
+  }
+  local_all <- subset(effects,population=="all" & model=="interaction" & term=="current:lag_two")
+  local_p <- subset(ratios,population=="all")
+  local_all <- merge(local_all,local_p[c("adjustment","covariance","p")],by=c("adjustment","covariance"))
+  local_all$modification_lag2 <- interval(local_all)
+  local_all$joint_p <- local_all$p
+  compare <- merge(all9,local_all,by=c("adjustment","covariance"),suffixes=c(".saved",".fit"))
+  stopifnot(nrow(compare)==3L,all(compare$modification_lag2.saved==compare$modification_lag2.fit),
+            all(abs(compare$joint_p.saved-compare$joint_p.fit)<.00051))
+  m <- subset(effects,population=="reference")
+  j <- subset(ratios,population=="reference")
+  all9 <- local_all
+}
+main <- subset(m,adjustment=="visit" & covariance=="person")
+a <- subset(main,model=="acute")
+window <- subset(p,window=="intervention"); full <- subset(p,window=="full_evening")
+stopifnot(nrow(a)==1L,nrow(window)==1L,nrow(full)==1L)
+```
+
+**Execution mode:** `r if(local_fit) "authorized local observation refit." else "public aggregate reconstruction."`
+
+## What did the study test?
+
+Does bright room light on a previous evening change melatonin levels, or change the response to light on the test evening? We used a *de Bruijn* sequence of dim and bright evenings so that each lighting history could be followed by either test condition. Bright light reduced the area under the rising melatonin curve by **`r f(a$percent_reduction)`%** (nominal 95% CI `r f(a$reduction_lower)`–`r f(a$reduction_upper)`%). Prior bright light did not clearly shift melatonin levels. Exploratory analyses suggested weaker suppression two evenings after bright light, but the evidence for carryover was not robust to model specification or participant inclusion. The response appears predominantly acute, suggesting that shorter washouts could make repeated tests of melatonin suppression more efficient.
+
+The [study registry](https://www.isrctn.com/ISRCTN38107747) documents the experiment. Testing carryover was a study objective. The gamma models, post hoc reference criterion and shared-room sensitivity were not specified in the original protocol. This report accompanies the research manuscript; it is not the full paper or supplement.
+
+The sequence tested the first and second evenings after exposure. It did not compare longer washouts or establish a minimum interval for other light stimuli.
+
+## Which evenings entered the comparison?
+
+Nine adults completed the laboratory study. For the main melatonin analysis, `r a$people` had at least one complete dim evening reaching 2.3 pg/mL. Across these participants, the observed schedules contained `r cv$windows[cv$length==2]` valid adjacent transitions and `r cv$windows[cv$length==3]` valid three-evening sequences. Every participant experienced each of the four adjacent transitions and each of the eight three-evening sequences. Dim–dim–bright occurred `r seven$windows[seven$sequence=="DDB"]` times; the other three-evening sequences each occurred `r unique(seven$windows[seven$length==3 & seven$sequence!="DDB"])` times. We neither bridged an invalid evening nor wrapped the sequence from the last evening to the first.
+
+The common model set comprises `r a$evenings` person-evenings on `r a$room_evenings` shared room-evenings. The outcome is the area under three salivary melatonin measurements during approximately one hour of the 90-minute light exposure. Dim and bright AUCs are compared over the same sampling window.
+
+## The melatonin rise under dim and bright light
+
+```{r}
+#| label: fig-group-profile
+#| fig-cap: "Mean salivary melatonin during dim and bright evenings. Each point gives equal weight to the same eight participants after averaging their repeat evenings. The amber band marks the bright exposure; dim evenings remained dim throughout. Connecting lines join scheduled samples. These curves show group means, not individual trajectories or model estimates."
+#| fig-alt: "The dim and bright profiles start at similar low concentrations. The dim profile rises faster during and after the bright exposure."
+#| fig-width: 6.7
+#| fig-height: 3.8
+#| out-width: 100%
+#| dev: png
+#| dpi: 180
+prof <- read.csv("analysis/data/group_profiles.csv",stringsAsFactors=FALSE)
+stopifnot(nrow(prof)==20L,all(prof$participants==a$people),all(table(prof$condition)==10L),
+          !anyDuplicated(prof[c("condition","sample_num")]))
+prof$lighting <- factor(prof$condition,c("D","B"),c("Dim","Bright"))
+panel <- ggthemr::ggthemr("solarized",type="inner",set_theme=FALSE)$theme$panel.background
+ggplot2::ggplot(prof,ggplot2::aes(hours_from_hbt,mean_pg_ml,group=lighting)) +
+  ggplot2::annotate("rect",xmin=-2.5,xmax=-1,ymin=-Inf,ymax=Inf,
+                    fill="#F6C453",alpha=.32,colour=NA) +
+  ggplot2::geom_line(ggplot2::aes(linetype=lighting),colour="#38464A",linewidth=.7) +
+  ggplot2::geom_point(ggplot2::aes(fill=lighting),shape=21,colour="#323C40",size=2.8,stroke=.6) +
+  ggplot2::scale_fill_manual(NULL,values=c(Dim="#393939",Bright="white")) +
+  ggplot2::scale_linetype_manual(NULL,values=c(Dim="solid",Bright="dashed")) +
+  ggplot2::scale_x_continuous(breaks=seq(-5,-.5,.5)) +
+  ggplot2::scale_y_continuous(limits=c(0,NA),expand=ggplot2::expansion(mult=c(.01,.08))) +
+  ggplot2::labs(x="Hours relative to habitual bedtime",y="Melatonin (pg/mL)") +
+  ggplot2::theme_minimal(base_size=11,base_family="Arial") +
+  ggplot2::theme(panel.background=panel,panel.grid.minor=ggplot2::element_blank(),
+    panel.grid.major=ggplot2::element_line(colour="#E8E2CD",linewidth=.3),
+    legend.position="bottom",legend.justification="left",legend.box.spacing=grid::unit(0,"pt"))
+```
+
+## Levels and suppression answer different questions
+
+The first three rows below give ratios of melatonin AUC. The last two give ratios **of the current bright/dim AUC ratio**: above one means suppression was weaker after that earlier bright exposure. It does not mean that suppression fell by that many percentage points. All five estimates use a gamma mixed model with a log link, a participant intercept and a linear visit term. The lag-one level model holds current light constant; the lag-two model also accounts for the intervening evening. The interaction model includes both lags and both interactions with current light.
+
+```{r}
+knitr::kable(data.frame(
+  Contrast=c("Current bright vs dim","Bright vs dim the preceding evening",
+    "Bright vs dim two evenings earlier","Modification by light the preceding evening",
+    "Modification by light two evenings earlier"),
+  Effect=c(rep("AUC ratio",3),rep("Ratio of bright/dim AUC ratios",2)),
+  `Estimate [95% CI]`=interval(main),check.names=FALSE))
+```
+
+### How sensitive was the evidence for carryover?
+
+For each participant set, the joint test compares an additive model with a model that also allows each earlier exposure to modify the response to current light. Both models use the same observations. The intervals in the table are nominal 95% Wald intervals for the individual two-evenings-earlier interaction; the *p* values test **both** interactions jointly, with two degrees of freedom.
+
+```{r}
+sets <- data.frame(adjustment=c("original","visit","visit"),
+  covariance=c("person","person","person_room"),
+  model_label=c("Participant intercept, no visit term",
+                "Participant intercept, visit term",
+                "Participant and room intercepts, visit term"))
+tab <- do.call(rbind,lapply(seq_len(nrow(sets)),function(i) {
+  k <- sets[i,]; take <- function(g) g[g$adjustment==k$adjustment & g$covariance==k$covariance,]
+  b <- subset(take(m),model=="interaction" & term=="current:lag_two")
+  all <- take(all9)
+  data.frame(Model=k$model_label,`Eight: ratio [95% CI]`=interval(b),
+    `Eight: joint p`=f(take(j)$p,3),`Nine: ratio [95% CI]`=all$modification_lag2,
+    `Nine: joint p`=f(all$joint_p,3),check.names=FALSE)
+}))
+knitr::kable(tab)
+```
+
+`r if(local_fit) "This run fitted 24 gamma mixed models from the locally supplied evenings: four specifications in each of six population, adjustment and covariance combinations. Both tables and the uncertainty figure use the newly fitted coefficients and SEs. Joint tests use the differences between log likelihoods from the newly fitted pairs. Published aggregate quantities are used for verification only." else "In this public reconstruction, the eight-participant results use released fixed coefficients, SEs and paired log likelihoods. The nine-participant comparisons are supplied at manuscript precision. Underlying participant model fits cannot be recovered from these aggregate data alone."`
+
+```{r}
+#| label: fig-carryover-intervals
+#| fig-cap: "Effects of current and earlier light on melatonin AUC, and modification of the current bright/dim contrast by earlier light. Points and horizontal lines are ratios and nominal 95% Wald intervals. The dashed line at one indicates no change. All five contrasts use the same reference-qualified evenings with visit adjustment and a participant intercept."
+#| fig-alt: "The current bright-to-dim AUC ratio is well below one; the interval for the multiplier two evenings earlier lies above one. The other three intervals cross one."
+#| fig-width: 7.2
+#| fig-height: 3.65
+#| out-width: 100%
+#| dev: png
+#| dpi: 180
+plot_m <- main
+plot_m$label <- factor(seq_len(nrow(plot_m)),levels=5:1,
+  labels=rev(c("Current bright vs dim","Bright one evening earlier",
+      "Bright two evenings earlier","Modification: one evening earlier","Modification: two evenings earlier")))
+plot_m$scale <- c(rep("AUC ratio",3),rep("Ratio of AUC ratios",2))
+ggplot2::ggplot(plot_m,ggplot2::aes(x=ratio,y=label)) +
+  ggplot2::geom_vline(xintercept=1,linetype="dashed",colour="#79888A",linewidth=.45) +
+  ggplot2::geom_segment(ggplot2::aes(x=lower,xend=upper,yend=label),linewidth=.8,colour="#3B5154") +
+  ggplot2::geom_point(ggplot2::aes(shape=scale),size=3,fill="white",colour="#293C40",stroke=.9) +
+  ggplot2::scale_shape_manual(NULL,values=c("AUC ratio"=19,"Ratio of AUC ratios"=23)) +
+  ggplot2::scale_x_log10(breaks=c(.2,.5,1,2,5),labels=c("0.2","0.5","1","2","5")) +
+  ggplot2::labs(x="Ratio (logarithmic scale)",y=NULL) +
+  ggplot2::theme_minimal(base_size=11,base_family="Arial") +
+  ggplot2::theme(panel.background=panel,panel.grid.minor=ggplot2::element_blank(),
+    panel.grid.major=ggplot2::element_line(colour="#E8E2CD",linewidth=.3),
+    legend.position="bottom",legend.justification="left",legend.box.spacing=grid::unit(0,"pt"))
+```
+
+## How much does a single choice of evenings matter?
+
+Using each participant's mean bright AUC and mean dim AUC, the equal-participant mean suppression was **`r f(window$condition_mean_suppression)`%**. That is a descriptive estimate, not the visit-adjusted model estimate. A single dim evening with a small AUC can instead give an unusually large bright/dim ratio. The study selected one of the observed within-person dim/bright pairs per person and averaged the resulting percentages across participants. There were `r window$pairs` possible within-person pairs across the sample and `r format(window$draws,big.mark=",")` group selections. The central 95% describes sensitivity to evening choice, **not** a confidence interval for population suppression.
+
+```{r}
+knitr::kable(data.frame(
+  Window=c("During exposure","Full evening, including before and after exposure"),
+  `Condition means (%)`=f(p$condition_mean_suppression),
+  `Expected mean of selected pairs (%)`=f(p$expected_single_pair_mean),
+  `Median selected group (%)`=f(p$p500),
+  `Middle 95% of selections (%)`=paste(f(p$p025),f(p$p975),sep=" to "),
+  check.names=FALSE))
+```
+
+## What light was measured?
+
+```{r}
+source("R/jeti_spectra.R",local=TRUE)
+invisible(build_jeti_spectra("."))
+sp <- read.csv("outputs/tables/jeti_spectra_inventory.csv",stringsAsFactors=FALSE)
+sp <- subset(sp,measurement_type=="Irradiance" & representative)
+fmt_range <- function(x,level,n) paste(f(range(sp[sp$group==level,x]),n),collapse="–")
+```
+
+The instrument spectra reproduced the reported seating-position ranges: `r fmt_range("illuminance_lx","lower",1)` lx dim and `r fmt_range("illuminance_lx","higher",0)` lx bright. Calculated melanopic equivalent daylight illuminance was `r fmt_range("melanopic_edi_lx","lower",2)` lx under dim light and `r fmt_range("melanopic_edi_lx","higher",0)` lx under bright light. These are measurements at the spectroradiometer, not at participants' eyes. The measured irradiance spectra span 380–780 nm in 1-nm increments. Identical exports are plotted once; a January radiance measurement is not comparable and is excluded.
+
+```{r}
+#| out-width: 100%
+#| fig-cap: "Laboratory spectral irradiance in the lower and higher illuminance ranges. The y-axes differ to retain spectral detail; the curves have not been normalized."
+knitr::include_graphics("outputs/figures/cell_reports_medicine/supp_jeti_spectra.png")
+```
+
+## Reproduce this report
+
+From the repository root, `Rscript --vanilla analysis/reproduce.R` checks the calculations and prints the tables using base R. For this illustrated report, follow the repository README to restore the locked R environment, then render `report.qmd`; the spectral panel is generated from the original equipment exports. The [registered study](https://www.isrctn.com/ISRCTN38107747) is the research record, not a substitute for the underlying observations.
+
+With a separately authorized local study file, the notebook's `observations` parameter instead fits the human mixed models and draws the interval plot directly from those fits. See `analysis/README.md` for the eight-column schema. Use the README's local-only render command, with the input outside the project. The analytic function `analysis/fit_models.R` also accepts other comparable datasets; the study report itself checks that the fitted results match this study. The curves and evening-pair summaries remain public aggregates in both modes. The repository does not release individual health records, visit schedules, or wearable time series.

@@ -1,0 +1,4 @@
+"population","adjustment","covariance","people","evenings","room_evenings","additive_loglik","interaction_loglik","df_difference"
+"reference","original","person",8,67,33,-108.932997566342,-106.820220634348,2
+"reference","visit","person",8,67,33,-106.932721426199,-104.521323231411,2
+"reference","visit","person_room",8,67,33,-106.39243277241,-104.468606540602,2

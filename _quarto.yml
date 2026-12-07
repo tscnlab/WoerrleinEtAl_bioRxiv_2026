@@ -1,0 +1,7 @@
+project:
+  type: default
+  execute-dir: project
+  output-dir: outputs/html
+  render:
+    - code/JETI_Spectral_Characterization.qmd
+    - report.qmd

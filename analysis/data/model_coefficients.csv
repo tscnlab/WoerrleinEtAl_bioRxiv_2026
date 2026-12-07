@@ -1,0 +1,16 @@
+"population","adjustment","covariance","people","evenings","room_evenings","model","term","beta","se"
+"reference","original","person",8,67,33,"acute","current",-1.25592580952458,0.194146430860419
+"reference","original","person",8,67,33,"lag1","lag_one",-0.0464948061398576,0.198316586597598
+"reference","original","person",8,67,33,"lag2","lag_two",-0.192139111673591,0.195916453221985
+"reference","original","person",8,67,33,"interaction","current:lag_one",0.402918595167395,0.380562139709234
+"reference","original","person",8,67,33,"interaction","current:lag_two",0.637970928566278,0.37955121328015
+"reference","visit","person",8,67,33,"acute","current",-1.25592580952458,0.194146430860419
+"reference","visit","person",8,67,33,"lag1","lag_one",-0.0502228869121075,0.189281034906466
+"reference","visit","person",8,67,33,"lag2","lag_two",-0.10164217021847,0.193042179860067
+"reference","visit","person",8,67,33,"interaction","current:lag_one",-0.128087506486277,0.439329059939077
+"reference","visit","person",8,67,33,"interaction","current:lag_two",0.847379648682923,0.379751755866623
+"reference","visit","person_room",8,67,33,"acute","current",-1.26263279865926,0.219222303885399
+"reference","visit","person_room",8,67,33,"lag1","lag_one",-0.0582937877811099,0.214335704380446
+"reference","visit","person_room",8,67,33,"lag2","lag_two",-0.100580036483478,0.216118200526512
+"reference","visit","person_room",8,67,33,"interaction","current:lag_one",-0.145536227086351,0.457775842195033
+"reference","visit","person_room",8,67,33,"interaction","current:lag_two",0.837739140180199,0.399557851508195

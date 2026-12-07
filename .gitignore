@@ -1,0 +1,15 @@
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+/.quarto/
+/local-refit/
+renv/library/
+renv/staging/
+outputs/
+code/*_files/
+code/*.html
+code/*.pdf
+code/*.tex
+code/*.knit.md
+analysis/derived/
